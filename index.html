@@ -1,0 +1,1909 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FinanceAI — Cloud-Based Personal Finance System</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════
+   RESET & BASE
+═══════════════════════════════════════════ */
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#06080f;
+  --surface:#0d1117;
+  --card:#111928;
+  --card2:#161f2e;
+  --border:rgba(255,255,255,0.07);
+  --border2:rgba(255,255,255,0.12);
+  --text:#e8eaf0;
+  --muted:#8892a4;
+  --hint:#4a5568;
+  --green:#22d3a0;--green2:#0fa87a;--green-bg:rgba(34,211,160,0.1);--green-border:rgba(34,211,160,0.25);
+  --red:#ff6b7a;--red-bg:rgba(255,107,122,0.1);--red-border:rgba(255,107,122,0.25);
+  --blue:#4da6ff;--blue-bg:rgba(77,166,255,0.1);--blue-border:rgba(77,166,255,0.25);
+  --amber:#ffb547;--amber-bg:rgba(255,181,71,0.1);--amber-border:rgba(255,181,71,0.25);
+  --purple:#9d7df0;--purple-bg:rgba(157,125,240,0.1);--purple-border:rgba(157,125,240,0.25);
+  --accent:#3d7eff;--accent2:#6fa3ff;
+  --gold:#f5c842;
+}
+html{scroll-behavior:smooth}
+body{font-family:'Syne',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;line-height:1.5}
+input,select,button,textarea{font-family:'Syne',sans-serif}
+a{color:inherit;text-decoration:none}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+select option{background:#0d1117;color:var(--text)}
+
+/* ═══════════════════════════════════════════
+   AUTH SCREEN
+═══════════════════════════════════════════ */
+#auth-screen{
+  position:fixed;inset:0;z-index:9000;
+  background:var(--bg);
+  display:flex;align-items:center;justify-content:center;
+}
+.auth-bg{
+  position:absolute;inset:0;
+  background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(61,126,255,0.15) 0%,transparent 70%);
+  pointer-events:none;
+}
+.auth-grid{
+  position:absolute;inset:0;
+  background-image:linear-gradient(rgba(255,255,255,0.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.025) 1px,transparent 1px);
+  background-size:40px 40px;
+  pointer-events:none;
+}
+.auth-box{
+  position:relative;z-index:1;
+  width:420px;
+  background:var(--surface);
+  border:1px solid var(--border2);
+  border-radius:20px;
+  padding:40px;
+  box-shadow:0 40px 80px rgba(0,0,0,0.6);
+}
+.auth-logo{
+  text-align:center;margin-bottom:32px;
+}
+.auth-logo-icon{
+  width:56px;height:56px;
+  background:linear-gradient(135deg,var(--accent),var(--purple));
+  border-radius:16px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:24px;margin:0 auto 12px;
+  box-shadow:0 8px 32px rgba(61,126,255,0.4);
+}
+.auth-logo h1{font-size:22px;font-weight:800;letter-spacing:-0.5px}
+.auth-logo p{font-size:12px;color:var(--muted);margin-top:4px;font-family:'JetBrains Mono',monospace}
+.auth-tabs{
+  display:flex;background:var(--card);border-radius:10px;padding:4px;gap:4px;margin-bottom:28px;
+  border:1px solid var(--border);
+}
+.auth-tab{
+  flex:1;padding:9px;border-radius:7px;border:none;background:transparent;color:var(--muted);
+  font-size:13px;font-weight:600;cursor:pointer;transition:all 0.2s;font-family:'Syne',sans-serif;
+}
+.auth-tab.active{background:var(--card2);color:var(--text);box-shadow:0 2px 8px rgba(0,0,0,0.3)}
+.auth-form{display:none}
+.auth-form.active{display:block}
+.form-group{margin-bottom:16px}
+.form-label{font-size:11px;font-weight:700;color:var(--muted);display:block;margin-bottom:7px;letter-spacing:0.8px;text-transform:uppercase;font-family:'JetBrains Mono',monospace}
+.form-input{
+  width:100%;background:var(--card);border:1px solid var(--border2);border-radius:10px;
+  padding:12px 14px;color:var(--text);font-size:14px;font-weight:500;
+  transition:border-color 0.2s,box-shadow 0.2s;outline:none;
+}
+.form-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(61,126,255,0.15)}
+.form-input::placeholder{color:var(--hint)}
+.btn-auth{
+  width:100%;padding:13px;background:linear-gradient(135deg,var(--accent),#5b4ff0);
+  border:none;border-radius:10px;color:#fff;font-size:14px;font-weight:700;
+  cursor:pointer;transition:all 0.2s;margin-top:4px;letter-spacing:0.3px;
+}
+.btn-auth:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(61,126,255,0.4)}
+.auth-divider{text-align:center;margin:16px 0;position:relative}
+.auth-divider::before{content:'';position:absolute;top:50%;left:0;right:0;height:1px;background:var(--border)}
+.auth-divider span{background:var(--surface);padding:0 12px;font-size:11px;color:var(--muted);position:relative;font-family:'JetBrains Mono',monospace}
+.demo-btn{
+  width:100%;padding:11px;background:transparent;border:1px solid var(--border2);
+  border-radius:10px;color:var(--muted);font-size:13px;font-weight:600;
+  cursor:pointer;transition:all 0.2s;
+}
+.demo-btn:hover{border-color:var(--green);color:var(--green)}
+.auth-error{background:var(--red-bg);border:1px solid var(--red-border);border-radius:8px;padding:10px 14px;font-size:12px;color:var(--red);margin-bottom:14px;display:none}
+
+/* ═══════════════════════════════════════════
+   APP LAYOUT
+═══════════════════════════════════════════ */
+#app{display:none;min-height:100vh}
+#app.visible{display:flex}
+.sidebar{
+  width:248px;background:var(--surface);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;position:fixed;height:100vh;overflow-y:auto;z-index:200;
+}
+.main-content{margin-left:248px;flex:1;min-height:100vh}
+
+/* SIDEBAR */
+.sidebar-logo{
+  padding:22px 20px 16px;border-bottom:1px solid var(--border);
+}
+.logo-row{display:flex;align-items:center;gap:10px}
+.logo-icon{
+  width:34px;height:34px;background:linear-gradient(135deg,var(--accent),var(--purple));
+  border-radius:9px;display:flex;align-items:center;justify-content:center;
+  font-size:15px;box-shadow:0 4px 12px rgba(61,126,255,0.35);flex-shrink:0;
+}
+.logo-text{font-size:15px;font-weight:800;letter-spacing:-0.3px}
+.logo-badge{
+  display:inline-flex;align-items:center;gap:4px;
+  background:rgba(34,211,160,0.12);color:var(--green);
+  font-size:9px;padding:2px 7px;border-radius:20px;margin-top:5px;
+  font-weight:700;letter-spacing:0.8px;border:1px solid var(--green-border);
+  font-family:'JetBrains Mono',monospace;
+}
+.nav-section-label{
+  padding:18px 16px 6px;font-size:9px;color:var(--hint);
+  letter-spacing:1.5px;font-weight:700;font-family:'JetBrains Mono',monospace;
+  text-transform:uppercase;
+}
+.nav-item{
+  display:flex;align-items:center;gap:10px;padding:10px 14px;
+  margin:2px 8px;border-radius:10px;cursor:pointer;font-size:13px;
+  color:var(--muted);transition:all 0.15s;font-weight:600;border:1px solid transparent;
+}
+.nav-item:hover{background:var(--card);color:var(--text)}
+.nav-item.active{
+  background:rgba(61,126,255,0.12);color:var(--accent2);
+  border-color:rgba(61,126,255,0.2);
+}
+.nav-icon{font-size:15px;width:18px;text-align:center;flex-shrink:0}
+.nav-badge{
+  margin-left:auto;background:var(--red-bg);color:var(--red);
+  font-size:9px;padding:1px 5px;border-radius:4px;font-weight:700;
+  font-family:'JetBrains Mono',monospace;border:1px solid var(--red-border);
+}
+.sidebar-bottom{
+  margin-top:auto;padding:16px;border-top:1px solid var(--border);
+}
+.user-pill{
+  display:flex;align-items:center;gap:10px;padding:10px;
+  background:var(--card);border-radius:10px;border:1px solid var(--border);cursor:pointer;
+  transition:border-color 0.2s;
+}
+.user-pill:hover{border-color:var(--border2)}
+.user-avatar{
+  width:32px;height:32px;border-radius:8px;
+  background:linear-gradient(135deg,var(--accent),var(--purple));
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:800;color:#fff;flex-shrink:0;
+}
+.user-name{font-size:12px;font-weight:700}
+.user-role{font-size:10px;color:var(--muted);font-family:'JetBrains Mono',monospace}
+.logout-btn{margin-left:auto;font-size:12px;color:var(--hint);cursor:pointer;padding:4px}
+.logout-btn:hover{color:var(--red)}
+
+/* PAGE CONTAINER */
+.page{display:none;animation:fadeIn 0.25s ease}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* PAGE HEADER */
+.page-header{
+  background:var(--surface);border-bottom:1px solid var(--border);
+  padding:22px 28px;position:sticky;top:0;z-index:100;
+}
+.page-header-inner{display:flex;align-items:center;justify-content:space-between}
+.page-title{font-size:20px;font-weight:800;letter-spacing:-0.5px}
+.page-subtitle{font-size:11px;color:var(--muted);margin-top:2px;font-family:'JetBrains Mono',monospace}
+.header-actions{display:flex;gap:10px;align-items:center}
+
+/* BUTTONS */
+.btn{
+  padding:9px 18px;border-radius:9px;border:none;cursor:pointer;
+  font-size:13px;font-weight:700;font-family:'Syne',sans-serif;
+  transition:all 0.15s;letter-spacing:0.2px;
+}
+.btn:active{transform:scale(0.97)}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:var(--accent2);box-shadow:0 4px 16px rgba(61,126,255,0.35)}
+.btn-secondary{background:var(--card);color:var(--text);border:1px solid var(--border2)}
+.btn-secondary:hover{border-color:var(--border2);background:var(--card2)}
+.btn-sm{padding:7px 13px;font-size:12px;border-radius:8px}
+.btn-danger{background:var(--red-bg);color:var(--red);border:1px solid var(--red-border)}
+.btn-danger:hover{background:rgba(255,107,122,0.2)}
+.btn-success{background:var(--green-bg);color:var(--green);border:1px solid var(--green-border)}
+.btn-success:hover{background:rgba(34,211,160,0.18)}
+.btn-icon{padding:8px;border-radius:8px;background:var(--card);border:1px solid var(--border2);color:var(--muted);cursor:pointer;font-size:14px;transition:all 0.15s}
+.btn-icon:hover{color:var(--text);border-color:var(--border2)}
+
+/* PAGE BODY */
+.page-body{padding:24px 28px}
+
+/* STAT CARDS */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px}
+.stat-card{
+  background:var(--card);border:1px solid var(--border);border-radius:14px;
+  padding:20px;position:relative;overflow:hidden;
+  transition:transform 0.2s,border-color 0.2s;
+}
+.stat-card:hover{transform:translateY(-2px);border-color:var(--border2)}
+.stat-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+}
+.stat-card.green::before{background:linear-gradient(90deg,var(--green),transparent)}
+.stat-card.red::before{background:linear-gradient(90deg,var(--red),transparent)}
+.stat-card.blue::before{background:linear-gradient(90deg,var(--blue),transparent)}
+.stat-card.purple::before{background:linear-gradient(90deg,var(--purple),transparent)}
+.stat-label{font-size:10px;font-weight:700;color:var(--muted);letter-spacing:1px;text-transform:uppercase;font-family:'JetBrains Mono',monospace}
+.stat-value{font-size:28px;font-weight:800;margin:10px 0 6px;letter-spacing:-1px;font-family:'JetBrains Mono',monospace}
+.stat-change{font-size:12px;font-weight:600}
+.stat-icon{position:absolute;right:18px;top:18px;font-size:22px;opacity:0.35}
+.up{color:var(--green)}
+.down{color:var(--red)}
+.neutral{color:var(--muted)}
+
+/* SECTION CARDS */
+.section-card{
+  background:var(--card);border:1px solid var(--border);border-radius:14px;
+  overflow:hidden;margin-bottom:20px;
+}
+.section-header{
+  padding:16px 20px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.section-title{font-size:14px;font-weight:700}
+.section-sub{font-size:10px;color:var(--muted);margin-top:2px;font-family:'JetBrains Mono',monospace}
+.section-body{padding:20px}
+
+/* CHART WRAPPER */
+.chart-grid{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-bottom:20px}
+.chart-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px}
+.chart-title{font-size:13px;font-weight:700;margin-bottom:2px}
+.chart-sub{font-size:10px;color:var(--muted);font-family:'JetBrains Mono',monospace;margin-bottom:16px}
+.chart-wrap{position:relative;width:100%}
+
+/* AI PANEL */
+.ai-panel{
+  background:var(--card);border:1px solid rgba(61,126,255,0.25);border-radius:14px;
+  padding:20px;margin-bottom:20px;position:relative;overflow:hidden;
+}
+.ai-panel::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--accent),var(--purple),var(--blue));
+}
+.ai-header{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.ai-badge{
+  background:rgba(61,126,255,0.15);color:var(--accent2);font-size:9px;
+  padding:3px 9px;border-radius:20px;font-weight:800;letter-spacing:1px;
+  border:1px solid rgba(61,126,255,0.3);font-family:'JetBrains Mono',monospace;
+}
+.ai-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.insight{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:14px}
+.insight-icon{font-size:20px;margin-bottom:8px}
+.insight-title{font-size:12px;font-weight:700;margin-bottom:5px}
+.insight-text{font-size:11px;color:var(--muted);line-height:1.55}
+.insight-tag{
+  display:inline-block;font-size:9px;padding:2px 7px;border-radius:4px;
+  font-weight:800;margin-top:8px;font-family:'JetBrains Mono',monospace;letter-spacing:0.5px;
+}
+
+/* TRANSACTIONS */
+.trans-filters{display:flex;gap:10px;padding:14px 20px;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.filter-input{
+  background:var(--card2);border:1px solid var(--border);border-radius:8px;
+  padding:8px 12px;color:var(--text);font-size:12px;font-weight:600;outline:none;
+  transition:border-color 0.2s;font-family:'Syne',sans-serif;
+}
+.filter-input:focus{border-color:var(--accent)}
+.trans-list{max-height:460px;overflow-y:auto}
+.trans-item{
+  display:flex;align-items:center;gap:14px;padding:13px 20px;
+  border-bottom:1px solid var(--border);transition:background 0.1s;
+}
+.trans-item:hover{background:var(--card2)}
+.trans-item:last-child{border-bottom:none}
+.cat-icon{
+  width:38px;height:38px;border-radius:10px;display:flex;
+  align-items:center;justify-content:center;font-size:16px;flex-shrink:0;
+}
+.trans-info{flex:1;min-width:0}
+.trans-name{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trans-meta{font-size:10px;color:var(--muted);margin-top:2px;font-family:'JetBrains Mono',monospace}
+.trans-amount{font-size:14px;font-weight:800;font-family:'JetBrains Mono',monospace;white-space:nowrap}
+.trans-amount.income{color:var(--green)}
+.trans-amount.expense{color:var(--red)}
+.trans-actions{display:flex;gap:6px;flex-shrink:0}
+.empty-state{text-align:center;padding:40px;color:var(--muted);font-size:13px}
+
+/* BADGE */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:6px;font-size:10px;font-weight:800;font-family:'JetBrains Mono',monospace;letter-spacing:0.3px}
+.badge-green{background:var(--green-bg);color:var(--green);border:1px solid var(--green-border)}
+.badge-red{background:var(--red-bg);color:var(--red);border:1px solid var(--red-border)}
+.badge-blue{background:var(--blue-bg);color:var(--blue);border:1px solid var(--blue-border)}
+.badge-amber{background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber-border)}
+.badge-purple{background:var(--purple-bg);color:var(--purple);border:1px solid var(--purple-border)}
+
+/* MODAL */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:5000;
+  display:none;align-items:center;justify-content:center;backdrop-filter:blur(6px);
+}
+.modal-overlay.open{display:flex}
+.modal{
+  background:var(--surface);border:1px solid var(--border2);border-radius:18px;
+  padding:30px;width:440px;max-height:90vh;overflow-y:auto;
+  position:relative;animation:modalIn 0.2s ease;
+}
+@keyframes modalIn{from{opacity:0;transform:scale(0.95)}to{opacity:1;transform:scale(1)}}
+.modal-title{font-size:18px;font-weight:800;margin-bottom:22px;letter-spacing:-0.3px}
+.modal-close{
+  position:absolute;top:16px;right:16px;background:var(--card);border:1px solid var(--border2);
+  border-radius:7px;color:var(--muted);cursor:pointer;width:30px;height:30px;
+  display:flex;align-items:center;justify-content:center;font-size:14px;
+  transition:all 0.15s;
+}
+.modal-close:hover{color:var(--red);border-color:var(--red-border)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-select{
+  width:100%;background:var(--card);border:1px solid var(--border2);border-radius:10px;
+  padding:12px 14px;color:var(--text);font-size:14px;outline:none;cursor:pointer;
+  transition:border-color 0.2s;
+}
+.form-select:focus{border-color:var(--accent)}
+.modal-footer{display:flex;gap:10px;margin-top:22px}
+
+/* UPLOAD */
+.drop-zone{
+  border:2px dashed var(--border2);border-radius:14px;padding:44px;
+  text-align:center;cursor:pointer;transition:all 0.25s;margin-bottom:18px;
+  background:var(--card);
+}
+.drop-zone:hover,.drop-zone.drag-over{border-color:var(--accent);background:rgba(61,126,255,0.06)}
+.drop-icon{font-size:40px;margin-bottom:14px;display:block}
+.drop-title{font-size:16px;font-weight:700;margin-bottom:6px}
+.drop-sub{font-size:12px;color:var(--muted)}
+.drop-tags{display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.file-table{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+.file-table-header{
+  display:grid;grid-template-columns:2fr 1fr 1fr 100px 80px;
+  padding:10px 18px;border-bottom:1px solid var(--border);
+  font-size:9px;font-weight:800;color:var(--hint);letter-spacing:1px;
+  font-family:'JetBrains Mono',monospace;text-transform:uppercase;
+}
+.file-row{
+  display:grid;grid-template-columns:2fr 1fr 1fr 100px 80px;
+  padding:12px 18px;border-bottom:1px solid var(--border);
+  align-items:center;transition:background 0.1s;
+}
+.file-row:hover{background:var(--card2)}
+.file-row:last-child{border-bottom:none}
+.file-name-cell{display:flex;align-items:center;gap:10px}
+.file-icon-box{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px}
+.file-name-txt{font-size:12px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:160px}
+.file-meta{font-size:10px;color:var(--muted);font-family:'JetBrains Mono',monospace}
+.progress{height:3px;background:var(--border);border-radius:2px;margin-top:3px;overflow:hidden}
+.progress-fill{height:100%;background:var(--green);border-radius:2px;transition:width 0.3s}
+.file-cell{font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace}
+
+/* CLOUD ARCHITECTURE */
+.arch-flow{
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  background:var(--card);border:1px solid var(--border);border-radius:12px;
+  padding:16px 20px;margin-bottom:20px;
+}
+.arch-node{
+  display:flex;align-items:center;gap:6px;padding:7px 12px;
+  border-radius:8px;font-size:11px;font-weight:700;border:1px solid;
+  font-family:'JetBrains Mono',monospace;
+}
+.arch-arrow{color:var(--hint);font-size:16px;font-weight:300}
+.arch-grid-6{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px}
+.arch-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;transition:border-color 0.2s}
+.arch-card:hover{border-color:var(--border2)}
+.arch-unit-label{font-size:9px;color:var(--muted);font-weight:800;letter-spacing:1.5px;font-family:'JetBrains Mono',monospace;text-transform:uppercase;margin-bottom:10px}
+.arch-card-title{font-size:13px;font-weight:800;margin-bottom:12px}
+.service-item{
+  display:flex;align-items:center;gap:10px;padding:9px;
+  background:var(--card2);border-radius:9px;margin-bottom:6px;
+  border:1px solid var(--border);transition:border-color 0.2s;
+}
+.service-item:hover{border-color:var(--border2)}
+.service-item:last-child{margin-bottom:0}
+.svc-icon{font-size:16px;flex-shrink:0}
+.svc-name{font-size:12px;font-weight:700}
+.svc-desc{font-size:10px;color:var(--muted)}
+.status-dot{width:6px;height:6px;border-radius:50%;background:var(--green);margin-left:auto;flex-shrink:0;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(34,211,160,0.5)}50%{box-shadow:0 0 0 5px rgba(34,211,160,0)}}
+
+/* SECURITY */
+.sec-2col{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+.sec-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px}
+.sec-card-title{font-size:13px;font-weight:800;margin-bottom:14px}
+.sec-row{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:9px 0;border-bottom:1px solid var(--border);
+}
+.sec-row:last-child{border-bottom:none}
+.sec-label{font-size:12px;font-weight:600;color:var(--muted)}
+.scalability-bar{
+  height:8px;background:var(--card2);border-radius:4px;
+  border:1px solid var(--border);overflow:hidden;margin-top:8px;
+}
+.scalability-fill{height:100%;background:linear-gradient(90deg,var(--green),var(--blue));border-radius:4px;transition:width 1s ease}
+.risk-row{display:flex;align-items:center;gap:10px;padding:10px;border-radius:9px;border:1px solid;margin-bottom:8px}
+
+/* REPORTS */
+.report-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+
+/* TOAST */
+.toast{
+  position:fixed;bottom:24px;right:24px;
+  background:var(--surface);border:1px solid var(--border2);
+  border-radius:12px;padding:13px 20px;font-size:13px;font-weight:600;
+  z-index:9999;display:flex;align-items:center;gap:10px;
+  transform:translateY(80px);opacity:0;transition:all 0.35s cubic-bezier(0.4,0,0.2,1);
+  max-width:360px;box-shadow:0 16px 40px rgba(0,0,0,0.5);
+}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.success{border-left:3px solid var(--green)}
+.toast.info{border-left:3px solid var(--blue)}
+.toast.warning{border-left:3px solid var(--amber)}
+.toast.error{border-left:3px solid var(--red)}
+
+/* SKELETON LOADER */
+.skeleton{
+  background:linear-gradient(90deg,var(--card) 0%,var(--card2) 50%,var(--card) 100%);
+  background-size:200% 100%;
+  animation:shimmer 1.4s infinite;
+  border-radius:6px;
+}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+/* LEGEND */
+.chart-legend{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:12px}
+.legend-item{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);font-weight:600}
+.legend-dot{width:10px;height:10px;border-radius:2px;flex-shrink:0}
+
+/* SCROLLABLE TABLE WRAPPER */
+.table-wrap{overflow-x:auto}
+table.data-table{width:100%;border-collapse:collapse;font-size:12px}
+.data-table th{
+  text-align:left;padding:10px 14px;border-bottom:1px solid var(--border2);
+  font-size:10px;font-weight:800;color:var(--hint);letter-spacing:1px;
+  text-transform:uppercase;font-family:'JetBrains Mono',monospace;
+}
+.data-table td{padding:11px 14px;border-bottom:1px solid var(--border);font-weight:500}
+.data-table tr:hover td{background:var(--card2)}
+.data-table tr:last-child td{border-bottom:none}
+
+/* RESPONSIVE minimal */
+@media(max-width:900px){
+  .sidebar{width:200px}
+  .main-content{margin-left:200px}
+  .stats-row{grid-template-columns:1fr 1fr}
+  .chart-grid{grid-template-columns:1fr}
+  .ai-grid{grid-template-columns:1fr}
+  .arch-grid-6{grid-template-columns:1fr 1fr}
+  .sec-2col{grid-template-columns:1fr}
+  .report-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ AUTH SCREEN ═══════════════ -->
+<div id="auth-screen">
+  <div class="auth-bg"></div>
+  <div class="auth-grid"></div>
+  <div class="auth-box">
+    <div class="auth-logo">
+      <div class="auth-logo-icon">💰</div>
+      <h1>FinanceAI Cloud</h1>
+      <p>AI-Driven Personal Finance System v1.0</p>
+    </div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchTab('login')">Sign In</button>
+      <button class="auth-tab" onclick="switchTab('register')">Register</button>
+    </div>
+
+    <!-- LOGIN FORM -->
+    <div class="auth-form active" id="form-login">
+      <div class="auth-error" id="login-error"></div>
+      <div class="form-group">
+        <label class="form-label">Email Address</label>
+        <input class="form-input" id="login-email" type="email" placeholder="you@example.com" value="demo@financeai.cloud">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input class="form-input" id="login-pass" type="password" placeholder="••••••••" value="Demo@1234">
+      </div>
+      <button class="btn-auth" onclick="doLogin()">Sign In →</button>
+      <div class="auth-divider"><span>or</span></div>
+      <button class="demo-btn" onclick="demoLogin()">⚡ Quick Demo Login</button>
+    </div>
+
+    <!-- REGISTER FORM -->
+    <div class="auth-form" id="form-register">
+      <div class="auth-error" id="reg-error"></div>
+      <div class="form-row" style="margin-bottom:0">
+        <div class="form-group">
+          <label class="form-label">First Name</label>
+          <input class="form-input" id="reg-fname" type="text" placeholder="Namrata">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Last Name</label>
+          <input class="form-input" id="reg-lname" type="text" placeholder="Ambatkar">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input class="form-input" id="reg-email" type="email" placeholder="you@example.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input class="form-input" id="reg-pass" type="password" placeholder="Min 8 characters">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Monthly Income (₹)</label>
+        <input class="form-input" id="reg-income" type="number" placeholder="65000">
+      </div>
+      <button class="btn-auth" onclick="doRegister()">Create Account →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ MAIN APP ═══════════════ -->
+<div id="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-row">
+        <div class="logo-icon">💰</div>
+        <div>
+          <div class="logo-text">FinanceAI</div>
+          <div class="logo-badge">☁ AWS ap-south-1</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-section-label">Overview</div>
+    <div class="nav-item active" data-page="dashboard" onclick="showPage('dashboard',this)">
+      <span class="nav-icon">📊</span>Dashboard
+    </div>
+    <div class="nav-item" data-page="transactions" onclick="showPage('transactions',this)">
+      <span class="nav-icon">💳</span>Transactions
+      <span class="nav-badge" id="tx-count-badge">12</span>
+    </div>
+    <div class="nav-item" data-page="ai-analysis" onclick="showPage('ai-analysis',this)">
+      <span class="nav-icon">🤖</span>AI Analysis
+    </div>
+    <div class="nav-item" data-page="reports" onclick="showPage('reports',this)">
+      <span class="nav-icon">📈</span>Reports
+    </div>
+
+    <div class="nav-section-label">Cloud Services</div>
+    <div class="nav-item" data-page="storage" onclick="showPage('storage',this)">
+      <span class="nav-icon">🪣</span>Storage (S3)
+    </div>
+    <div class="nav-item" data-page="databases" onclick="showPage('databases',this)">
+      <span class="nav-icon">🗄</span>Databases
+    </div>
+    <div class="nav-item" data-page="architecture" onclick="showPage('architecture',this)">
+      <span class="nav-icon">🏗</span>Architecture
+    </div>
+    <div class="nav-item" data-page="security" onclick="showPage('security',this)">
+      <span class="nav-icon">🔒</span>Security & IAM
+    </div>
+
+    <div class="sidebar-bottom">
+      <div class="user-pill">
+        <div class="user-avatar" id="sidebar-avatar">NA</div>
+        <div>
+          <div class="user-name" id="sidebar-name">Namrata A.</div>
+          <div class="user-role" id="sidebar-role">PCCoE · SEM VI</div>
+        </div>
+        <div class="logout-btn" onclick="doLogout()" title="Logout">⏏</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main-content">
+
+    <!-- ══════════ DASHBOARD ══════════ -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-header">
+        <div class="page-header-inner">
+          <div>
+            <div class="page-title">Dashboard</div>
+            <div class="page-subtitle">April 2025 · Cloud Region: ap-south-1 (Mumbai)</div>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-secondary btn-sm" onclick="openModal('expense')">+ Add Expense</button>
+            <button class="btn btn-primary btn-sm" onclick="openModal('income')">+ Add Income</button>
+          </div>
+        </div>
+      </div>
+      <div class="page-body">
+        <!-- Stats -->
+        <div class="stats-row">
+          <div class="stat-card green">
+            <div class="stat-icon">💰</div>
+            <div class="stat-label">Total Income</div>
+            <div class="stat-value" id="stat-income" style="color:var(--green)">₹0</div>
+            <div class="stat-change up" id="stat-income-change">↑ 12.4% vs last month</div>
+          </div>
+          <div class="stat-card red">
+            <div class="stat-icon">💸</div>
+            <div class="stat-label">Total Expenses</div>
+            <div class="stat-value" id="stat-expense" style="color:var(--red)">₹0</div>
+            <div class="stat-change down" id="stat-expense-change">↑ 8.1% vs last month</div>
+          </div>
+          <div class="stat-card blue">
+            <div class="stat-icon">🏦</div>
+            <div class="stat-label">Net Savings</div>
+            <div class="stat-value" id="stat-savings" style="color:var(--blue)">₹0</div>
+            <div class="stat-change up" id="stat-savings-change">↑ 19.2% vs last month</div>
+          </div>
+          <div class="stat-card purple">
+            <div class="stat-icon">📊</div>
+            <div class="stat-label">Savings Rate</div>
+            <div class="stat-value" id="stat-rate" style="color:var(--purple)">0%</div>
+            <div class="stat-change up">Target: 35%</div>
+          </div>
+        </div>
+
+        <!-- AI Insights -->
+        <div class="ai-panel">
+          <div class="ai-header">
+            <div class="ai-badge">✦ AI INSIGHTS</div>
+            <span style="font-size:13px;font-weight:700">Spending Intelligence — Scikit-learn + SageMaker</span>
+          </div>
+          <div class="ai-grid">
+            <div class="insight">
+              <div class="insight-icon">🍕</div>
+              <div class="insight-title">Food Overspending Alert</div>
+              <div class="insight-text">You spent 32% more on food this month vs last. Predicted next month: ₹14,200 if trend continues.</div>
+              <span class="insight-tag" style="background:var(--red-bg);color:var(--red);border:1px solid var(--red-border)">⚠ HIGH RISK</span>
+            </div>
+            <div class="insight">
+              <div class="insight-icon">✈</div>
+              <div class="insight-title">Travel Pattern Detected</div>
+              <div class="insight-text">Travel spikes every 3rd month. K-Means cluster model recommends ₹8,000 travel budget next month.</div>
+              <span class="insight-tag" style="background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber-border)">📅 SEASONAL</span>
+            </div>
+            <div class="insight">
+              <div class="insight-icon">💡</div>
+              <div class="insight-title">Savings Opportunity</div>
+              <div class="insight-text">Reduce dining out by 2x/week → Save ₹3,200/month. Reach ₹1L savings goal 2 months earlier.</div>
+              <span class="insight-tag" style="background:var(--green-bg);color:var(--green);border:1px solid var(--green-border)">✓ ACTIONABLE</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Charts Row -->
+        <div class="chart-grid">
+          <div class="chart-card">
+            <div class="chart-title">Income vs Expenses — 6 Months</div>
+            <div class="chart-sub">Source: RDS MySQL · Auto-refreshed · Last sync: just now</div>
+            <div class="chart-legend">
+              <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div>Income</div>
+              <div class="legend-item"><div class="legend-dot" style="background:var(--red)"></div>Expenses</div>
+              <div class="legend-item"><div class="legend-dot" style="background:var(--blue)"></div>Savings</div>
+            </div>
+            <div class="chart-wrap" style="height:220px"><canvas id="ch-line" role="img" aria-label="Income vs expenses 6 months">Monthly data</canvas></div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-title">Spending by Category</div>
+            <div class="chart-sub">DynamoDB analytics pipeline</div>
+            <div class="chart-legend">
+              <div class="legend-item"><div class="legend-dot" style="background:#ff6b7a"></div>Food 28%</div>
+              <div class="legend-item"><div class="legend-dot" style="background:#4da6ff"></div>Rent 35%</div>
+              <div class="legend-item"><div class="legend-dot" style="background:#9d7df0"></div>Travel 15%</div>
+              <div class="legend-item"><div class="legend-dot" style="background:#ffb547"></div>Shopping 12%</div>
+              <div class="legend-item"><div class="legend-dot" style="background:#22d3a0"></div>Other 10%</div>
+            </div>
+            <div class="chart-wrap" style="height:180px"><canvas id="ch-donut" role="img" aria-label="Spending categories">Donut chart</canvas></div>
+          </div>
+        </div>
+
+        <!-- Recent Transactions -->
+        <div class="section-card">
+          <div class="section-header">
+            <div>
+              <div class="section-title">Recent Transactions</div>
+              <div class="section-sub">MongoDB Atlas · Live Sync · Last 6 entries</div>
+            </div>
+            <button class="btn btn-secondary btn-sm" onclick="showPage('transactions',document.querySelector('[data-page=transactions]'))">View All →</button>
+          </div>
+          <div id="recent-trans-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ TRANSACTIONS ══════════ -->
+    <div class="page" id="page-transactions">
+      <div class="page-header">
+        <div class="page-header-inner">
+          <div>
+            <div class="page-title">All Transactions</div>
+            <div class="page-subtitle">RDS MySQL + MongoDB Atlas · Real-time sync</div>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-secondary btn-sm" onclick="openModal('expense')">+ Expense</button>
+            <button class="btn btn-primary btn-sm" onclick="openModal('income')">+ Income</button>
+          </div>
+        </div>
+      </div>
+      <div class="page-body">
+        <div class="section-card">
+          <div class="trans-filters">
+            <input class="filter-input" type="text" id="search-tx" placeholder="🔍  Search transactions..." oninput="renderAllTx()" style="flex:1;min-width:180px">
+            <select class="filter-input" id="filter-cat" onchange="renderAllTx()">
+              <option value="">All Categories</option>
+              <option value="food">🍕 Food</option>
+              <option value="rent">🏠 Rent</option>
+              <option value="travel">✈ Travel</option>
+              <option value="shopping">🛒 Shopping</option>
+              <option value="health">🏥 Health</option>
+              <option value="education">📚 Education</option>
+              <option value="salary">💼 Salary</option>
+              <option value="freelance">💻 Freelance</option>
+            </select>
+            <select class="filter-input" id="filter-type" onchange="renderAllTx()">
+              <option value="">All Types</option>
+              <option value="income">Income</option>
+              <option value="expense">Expense</option>
+            </select>
+            <select class="filter-input" id="filter-sort" onchange="renderAllTx()">
+              <option value="date-desc">Newest First</option>
+              <option value="date-asc">Oldest First</option>
+              <option value="amount-desc">Highest Amount</option>
+              <option value="amount-asc">Lowest Amount</option>
+            </select>
+            <button class="btn btn-secondary btn-sm" onclick="exportCSV()">⬇ Export CSV</button>
+          </div>
+          <div class="trans-list" id="all-tx-list"></div>
+          <div style="padding:12px 20px;border-top:1px solid var(--border);font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace" id="tx-summary-bar"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ AI ANALYSIS ══════════ -->
+    <div class="page" id="page-ai-analysis">
+      <div class="page-header">
+        <div class="page-header-inner">
+          <div>
+            <div class="page-title">AI Spending Analysis</div>
+            <div class="page-subtitle">Linear Regression + K-Means · AWS SageMaker · Python Scikit-learn</div>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="runAI()">▶ Run Analysis</button>
+        </div>
+      </div>
+      <div class="page-body">
+        <!-- AI Model Output -->
+        <div class="ai-panel" id="ai-result-panel">
+          <div class="ai-header">
+            <div class="ai-badge">✦ PREDICTION ENGINE</div>
+            <span style="font-size:13px;font-weight:700">Model: Linear Regression + K-Means Clustering</span>
+          </div>
+          <div id="ai-output-area">
+            <div style="font-size:13px;color:var(--muted);padding:12px 0;font-style:italic">Click "Run Analysis" to generate AI insights from your transaction data...</div>
+          </div>
+        </div>
+
+        <div class="chart-grid" style="margin-bottom:20px">
+          <div class="chart-card">
+            <div class="chart-title">Spending Prediction — Next 3 Months</div>
+            <div class="chart-sub">Actual (solid) vs ML Forecast (dashed) · Confidence: 87%</div>
+            <div class="chart-legend">
+              <div class="legend-item"><div class="legend-dot" style="background:var(--blue)"></div>Actual</div>
+              <div class="legend-item"><div class="legend-dot" style="background:var(--purple)"></div>Predicted</div>
+            </div>
+            <div class="chart-wrap" style="height:240px"><canvas id="ch-pred" role="img" aria-label="Spending prediction">Prediction chart</canvas></div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-title">Category Trend Analysis</div>
+            <div class="chart-sub">Month-over-month change by category</div>
+            <div class="chart-wrap" style="height:240px"><canvas id="ch-trend" role="img" aria-label="Category trends">Trend data</canvas></div>
+          </div>
+        </div>
+
+        <div class="report-grid">
+          <div class="sec-card">
+            <div class="sec-card-title">💡 AI Savings Recommendations</div>
+            <div id="ai-tips">
+              <div style="padding:10px;background:var(--card2);border-radius:9px;border:1px solid var(--border);margin-bottom:8px;font-size:12px">
+                <strong style="color:var(--green)">Save ₹2,400/month</strong><br><span style="color:var(--muted)">Reduce Swiggy/Zomato orders by 3 per week. Cook at home instead.</span>
+              </div>
+              <div style="padding:10px;background:var(--card2);border-radius:9px;border:1px solid var(--border);margin-bottom:8px;font-size:12px">
+                <strong style="color:var(--green)">Save ₹800/month</strong><br><span style="color:var(--muted)">Audit and cancel unused subscriptions (OTT, apps, services).</span>
+              </div>
+              <div style="padding:10px;background:var(--card2);border-radius:9px;border:1px solid var(--border);margin-bottom:8px;font-size:12px">
+                <strong style="color:var(--green)">Save ₹1,200/month</strong><br><span style="color:var(--muted)">Use public transport 2× per week instead of Ola/Uber.</span>
+              </div>
+              <div style="padding:10px;background:var(--card2);border-radius:9px;border:1px solid var(--border);font-size:12px">
+                <strong style="color:var(--green)">Save ₹600/month</strong><br><span style="color:var(--muted)">Brew coffee at home 5 days per week. Weekend cafe treat only.</span>
+              </div>
+            </div>
+          </div>
+          <div class="sec-card">
+            <div class="sec-card-title">⚠ Anomaly Detection</div>
+            <div id="anomaly-list">
+              <div class="risk-row" style="border-color:var(--red-border);background:var(--red-bg)">
+                <span style="font-size:18px">🍕</span>
+                <div><div style="font-size:12px;font-weight:700;color:var(--red)">Food: +32% spike detected</div><div style="font-size:11px;color:var(--muted)">₹4,800 vs average ₹3,630 — Apr 15</div></div>
+              </div>
+              <div class="risk-row" style="border-color:var(--amber-border);background:var(--amber-bg)">
+                <span style="font-size:18px">🛒</span>
+                <div><div style="font-size:12px;font-weight:700;color:var(--amber)">Shopping: Weekend surge pattern</div><div style="font-size:11px;color:var(--muted)">2.1× higher on weekends vs weekdays</div></div>
+              </div>
+              <div class="risk-row" style="border-color:var(--blue-border);background:var(--blue-bg)">
+                <span style="font-size:18px">🔁</span>
+                <div><div style="font-size:12px;font-weight:700;color:var(--blue)">New recurring ₹999/month charge</div><div style="font-size:11px;color:var(--muted)">First seen Apr 1 — verify if intended</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ REPORTS ══════════ -->
+    <div class="page" id="page-reports">
+      <div class="page-header">
+        <div class="page-header-inner">
+          <div>
+            <div class="page-title">Monthly Reports</div>
+            <div class="page-subtitle">Generated & stored in S3 · Downloadable as CSV</div>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-secondary btn-sm" onclick="exportCSV()">⬇ Export CSV</button>
+            <button class="btn btn-primary btn-sm" onclick="printReport()">🖨 Print Report</button>
+          </div>
+        </div>
+      </div>
+      <div class="page-body">
+        <div class="stats-row" style="grid-template-columns:repeat(3,1fr)">
+          <div class="stat-card green">
+            <div class="stat-label">Apr 2025 Savings</div>
+            <div class="stat-value" id="rpt-savings" style="color:var(--green);font-size:22px">₹32,160</div>
+            <div class="stat-change up">Best month in 2025</div>
+          </div>
+          <div class="stat-card blue">
+            <div class="stat-label">Top Spend Category</div>
+            <div class="stat-value" id="rpt-top-cat" style="font-size:18px;color:var(--blue)">🏠 Rent</div>
+            <div class="stat-change neutral" id="rpt-top-cat-val">₹18,500 · 35.4%</div>
+          </div>
+          <div class="stat-card purple">
+            <div class="stat-label">Transaction Count</div>
+            <div class="stat-value" id="rpt-tx-count" style="color:var(--purple);font-size:22px">47</div>
+            <div class="stat-change up">↑ 6 more than March</div>
+          </div>
+        </div>
+
+        <div class="report-grid">
+          <div class="chart-card">
+            <div class="chart-title">Monthly Category Breakdown</div>
+            <div class="chart-sub">Expenses this month by category</div>
+            <div class="chart-wrap" style="height:280px"><canvas id="ch-bar" role="img" aria-label="Monthly expense breakdown">Bar chart</canvas></div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-title">Savings Trend 2025</div>
+            <div class="chart-sub">Jan–Apr actual · May–Dec projected</div>
+            <div class="chart-legend">
+              <div class="legend-item"><div class="legend-dot" style="background:var(--accent)"></div>Actual</div>
+              <div class="legend-item"><div class="legend-dot" style="background:rgba(99,130,255,0.4)"></div>Projected</div>
+            </div>
+            <div class="chart-wrap" style="height:280px"><canvas id="ch-sav" role="img" aria-label="Savings trend">Savings chart</canvas></div>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <div class="section-header">
+            <div>
+              <div class="section-title">Full Transaction Report</div>
+              <div class="section-sub">All transactions this session</div>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table" id="report-table">
+              <thead><tr><th>#</th><th>Date</th><th>Description</th><th>Category</th><th>Type</th><th>Amount</th></tr></thead>
+              <tbody id="report-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ STORAGE (S3) ══════════ -->
+    <div class="page" id="page-storage">
+      <div class="page-header">
+        <div class="page-header-inner">
+          <div>
+            <div class="page-title">File Storage — Amazon S3</div>
+            <div class="page-subtitle">Bucket: financeai-docs-ap-south-1 · AES-256 Encrypted · Versioning ON</div>
+          </div>
+          <div class="header-actions">
+            <span class="badge badge-green">✓ Connected</span>
+            <button class="btn btn-primary btn-sm" onclick="document.getElementById('file-input').click()">⬆ Upload Files</button>
+          </div>
+        </div>
+      </div>
+      <div class="page-body">
+        <input type="file" id="file-input" multiple style="display:none" onchange="handleFileSelect(event)">
+
+        <!-- Upload Zone -->
+        <div class="drop-zone" id="drop-zone"
+          onclick="document.getElementById('file-input').click()"
+          ondragover="onDragOver(event)"
+          ondragleave="onDragLeave(event)"
+          ondrop="onDrop(event)">
+          <span class="drop-icon">☁</span>
+          <div class="drop-title">Drop files here or click to upload</div>
+          <div class="drop-sub">Supports PDF, JPG, PNG, CSV, XLSX, ZIP · Max 50MB per file</div>
+          <div class="drop-tags">
+            <span class="badge badge-blue">🔒 Server-side Encryption (SSE-S3)</span>
+            <span class="badge badge-green">✓ Versioning Enabled</span>
+            <span class="badge badge-amber">☁ Cross-region Backup (us-east-1)</span>
+            <span class="badge badge-purple">📋 Access Logging ON</span>
+          </div>
+        </div>
+
+        <!-- File Storage Stats -->
+        <div class="stats-row" style="grid-template-columns:repeat(4,1fr);margin-bottom:16px">
+          <div class="stat-card blue"><div class="stat-label">Total Files</div><div class="stat-value" id="s3-file-count" style="color:var(--blue);font-size:22px">3</div></div>
+          <div class="stat-card green"><div class="stat-label">Storage Used</div><div class="stat-value" id="s3-storage-used" style="color:var(--green);font-size:22px">4.8 MB</div></div>
+          <div class="stat-card purple"><div class="stat-label">Last Upload</div><div class="stat-value" id="s3-last-upload" style="color:var(--purple);font-size:14px;margin-top:14px">Just now</div></div>
+          <div class="stat-card amber"><div class="stat-label">Bucket Region</div><div class="stat-value" style="color:var(--amber);font-size:13px;margin-top:14px;font-family:'JetBrains Mono'">ap-south-1</div></div>
+        </div>
+
+        <!-- File Table -->
+        <div class="file-table">
+          <div class="file-table-header">
+            <span>File Name</span>
+            <span>Size</span>
+            <span>Type</span>
+            <span>Status</span>
+            <span>Actions</span>
+          </div>
+          <div id="file-rows"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ DATABASES ══════════ -->
+    <div class="page" id="page-databases">
+      <div class="page-header">
+        <div class="page-header-inner">
+          <div>
+            <div class="page-title">Cloud Databases</div>
+            <div class="page-subtitle">Unit III — Multi-database cloud strategy · All 6 DB types covered</div>
+          </div>
+        </div>
+      </div>
+      <div class="page-body">
+        <div class="stats-row" style="grid-template-columns:repeat(3,1fr)">
+          <div class="stat-card green"><div class="stat-label">Active Connections</div><div class="stat-value" style="color:var(--green);font-size:22px">3</div><div class="stat-change up">All healthy</div></div>
+          <div class="stat-card blue"><div class="stat-label">Total Records</div><div class="stat-value" id="db-record-count" style="color:var(--blue);font-size:22px">47</div><div class="stat-change up">Across 3 DBs</div></div>
+          <div class="stat-card purple"><div class="stat-label">Query Latency</div><div class="stat-value" style="color:var(--purple);font-size:22px">12ms</div><div class="stat-change up">ElastiCache hit</div></div>
+        </div>
+
+        <!-- DB Cards -->
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:20px">
+          <div class="sec-card" style="border-color:rgba(77,166,255,0.3)">
+            <div class="sec-card-title" style="color:var(--blue)">🗄 RDS MySQL (Relational)</div>
+            <div style="font-size:11px;color:var(--muted);margin-bottom:12px;font-family:'JetBrains Mono',monospace">db.t3.micro · Multi-AZ · Auto-backup</div>
+            <div class="sec-row"><span class="sec-label">Table: users</span><span id="db-user-count" class="badge badge-blue">1 row</span></div>
+            <div class="sec-row"><span class="sec-label">Table: transactions</span><span id="db-tx-row-count" class="badge badge-blue">12 rows</span></div>
+            <div class="sec-row"><span class="sec-label">Table: categories</span><span class="badge badge-blue">8 rows</span></div>
+            <div class="sec-row"><span class="sec-label">Encryption</span><span class="badge badge-green">AES-256</span></div>
+          </div>
+          <div class="sec-card" style="border-color:rgba(255,181,71,0.3)">
+            <div class="sec-card-title" style="color:var(--amber)">⚡ DynamoDB (Key-Value)</div>
+            <div style="font-size:11px;color:var(--muted);margin-bottom:12px;font-family:'JetBrains Mono',monospace">On-demand · Global Tables · DAX enabled</div>
+            <div class="sec-row"><span class="sec-label">sessions</span><span class="badge badge-amber">Active</span></div>
+            <div class="sec-row"><span class="sec-label">ai_predictions</span><span class="badge badge-amber">24 items</span></div>
+            <div class="sec-row"><span class="sec-label">alerts</span><span class="badge badge-amber">3 items</span></div>
+            <div class="sec-row"><span class="sec-label">Read Capacity</span><span class="badge badge-green">On-demand</span></div>
+          </div>
+          <div class="sec-card" style="border-color:rgba(34,211,160,0.3)">
+            <div class="sec-card-title" style="color:var(--green)">🍃 MongoDB Atlas (Document)</div>
+            <div style="font-size:11px;color:var(--muted);margin-bottom:12px;font-family:'JetBrains Mono',monospace">M10 cluster · Atlas Search · Charts</div>
+            <div class="sec-row"><span class="sec-label">spending_docs</span><span class="badge badge-green">12 docs</span></div>
+            <div class="sec-row"><span class="sec-label">receipts</span><span id="s3-receipts-count" class="badge badge-green">3 docs</span></div>
+            <div class="sec-row"><span class="sec-label">ai_reports</span><span class="badge badge-green">5 docs</span></div>
+            <div class="sec-row"><span class="sec-label">Replication</span><span class="badge badge-green">3-node RS</span></div>
+          </div>
+        </div>
+
+        <!-- Additional DB types (syllabus) -->
+        <div class="section-card">
+          <div class="section-header"><div class="section-title">All 6 Database Types — Syllabus Coverage</div></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>DB Type</th><th>AWS Service</th><th>Use in FinanceAI</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Relational (MySQL)</strong></td><td>Amazon RDS</td><td>Users, Transactions, Categories</td><td><span class="badge badge-green">Active</span></td></tr>
+                <tr><td><strong>Key-Value (DynamoDB)</strong></td><td>Amazon DynamoDB</td><td>Sessions, AI results, Real-time alerts</td><td><span class="badge badge-green">Active</span></td></tr>
+                <tr><td><strong>Document (MongoDB)</strong></td><td>MongoDB Atlas</td><td>Receipts, AI reports, Spending docs</td><td><span class="badge badge-green">Active</span></td></tr>
+                <tr><td><strong>In-Memory (Redis)</strong></td><td>ElastiCache</td><td>Query caching, Session tokens</td><td><span class="badge badge-blue">Cached</span></td></tr>
+                <tr><td><strong>Time Series</strong></td><td>Amazon Timestream</td><td>Spending metrics over time</td><td><span class="badge badge-amber">Demo</span></td></tr>
+                <tr><td><strong>Ledger</strong></td><td>Amazon QLDB</td><td>Immutable transaction audit trail</td><td><span class="badge badge-amber">Demo</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ ARCHITECTURE ══════════ -->
+    <div class="page" id="page-architecture">
+      <div class="page-header">
+        <div class="page-header-inner">
+          <div>
+            <div class="page-title">Cloud Architecture</div>
+            <div class="page-subtitle">All 4 syllabus units mapped to AWS services · Full deployment diagram</div>
+          </div>
+        </div>
+      </div>
+      <div class="page-body">
+        <!-- Flow -->
+        <div class="arch-flow">
+          <span style="font-size:11px;font-weight:700;color:var(--muted);font-family:'JetBrains Mono',monospace;margin-right:4px">FLOW:</span>
+          <div class="arch-node" style="border-color:var(--blue-border);background:var(--blue-bg);color:var(--blue)">👤 Browser</div>
+          <span class="arch-arrow">→</span>
+          <div class="arch-node" style="border-color:var(--green-border);background:var(--green-bg);color:var(--green)">🌐 Route 53</div>
+          <span class="arch-arrow">→</span>
+          <div class="arch-node" style="border-color:var(--purple-border);background:var(--purple-bg);color:var(--purple)">🚀 CloudFront CDN</div>
+          <span class="arch-arrow">→</span>
+          <div class="arch-node" style="border-color:var(--amber-border);background:var(--amber-bg);color:var(--amber)">⚖ ELB</div>
+          <span class="arch-arrow">→</span>
+          <div class="arch-node" style="border-color:var(--green-border);background:var(--green-bg);color:var(--green)">🖥 EC2 (Docker)</div>
+          <span class="arch-arrow">→</span>
+          <div class="arch-node" style="border-color:var(--blue-border);background:var(--blue-bg);color:var(--blue)">🗄 RDS + Dynamo</div>
+          <span class="arch-arrow">→</span>
+          <div class="arch-node" style="border-color:var(--purple-border);background:var(--purple-bg);color:var(--purple)">🤖 SageMaker</div>
+          <span class="arch-arrow">→</span>
+          <div class="arch-node" style="border-color:var(--amber-border);background:var(--amber-bg);color:var(--amber)">🪣 S3</div>
+        </div>
+
+        <div class="arch-grid-6">
+          <div class="arch-card" style="border-color:rgba(77,166,255,0.3)">
+            <div class="arch-unit-label">Unit I — Cloud Basics</div>
+            <div class="arch-card-title" style="color:var(--blue)">Hosting & Deployment</div>
+            <div class="service-item"><span class="svc-icon">🖥</span><div><div class="svc-name">EC2 (t3.medium)</div><div class="svc-desc">Frontend + Flask backend</div></div><div class="status-dot"></div></div>
+            <div class="service-item"><span class="svc-icon">🌐</span><div><div class="svc-name">Route 53 + CloudFront</div><div class="svc-desc">DNS + global CDN delivery</div></div><div class="status-dot"></div></div>
+            <div class="service-item"><span class="svc-icon">⚖</span><div><div class="svc-name">Elastic Load Balancer</div><div class="svc-desc">Traffic distribution (HA)</div></div><div class="status-dot"></div></div>
+          </div>
+          <div class="arch-card" style="border-color:rgba(157,125,240,0.3)">
+            <div class="arch-unit-label">Unit II — Virtualization</div>
+            <div class="arch-card-title" style="color:var(--purple)">Containers & VMs</div>
+            <div class="service-item"><span class="svc-icon">🐳</span><div><div class="svc-name">Docker Containers</div><div class="svc-desc">Flask app containerized</div></div><div class="status-dot"></div></div>
+            <div class="service-item"><span class="svc-icon">☸</span><div><div class="svc-name">EKS (Kubernetes)</div><div class="svc-desc">Container orchestration</div></div><div class="status-dot"></div></div>
+            <div class="service-item"><span class="svc-icon">📦</span><div><div class="svc-name">AMI Machine Image</div><div class="svc-desc">EC2 snapshot templates</div></div><div class="status-dot"></div></div>
+          </div>
+          <div class="arch-card" style="border-color:rgba(34,211,160,0.3)">
+            <div class="arch-unit-label">Unit III — Databases</div>
+            <div class="arch-card-title" style="color:var(--green)">Multi-DB Strategy</div>
+            <div class="service-item"><span class="svc-icon">🗄</span><div><div class="svc-name">RDS MySQL</div><div class="svc-desc">Users + transactions</div></div><div class="status-dot"></div></div>
+            <div class="service-item"><span class="svc-icon">⚡</span><div><div class="svc-name">DynamoDB</div><div class="svc-desc">Sessions + real-time data</div></div><div class="status-dot"></div></div>
+            <div class="service-item"><span class="svc-icon">🍃</span><div><div class="svc-name">MongoDB Atlas</div><div class="svc-desc">Receipts + AI reports</div></div><div class="status-dot"></div></div>
+          </div>
+          <div class="arch-card" style="border-color:rgba(255,181,71,0.3)">
+            <div class="arch-unit-label">Unit III — Storage</div>
+            <div class="arch-card-title" style="color:var(--amber)">Data Storage Services</div>
+            <div class="service-item"><span class="svc-icon">🪣</span><div><div class="svc-name">Amazon S3</div><div class="svc-desc">Receipts, reports, backups</div></div><div class="status-dot"></div></div>
+            <div class="service-item"><span class="svc-icon">💾</span><div><div class="svc-name">EBS Volumes</div><div class="svc-desc">EC2 persistent storage</div></div><div class="status-dot"></div></div>
+            <div class="service-item"><span class="svc-icon">🔄</span><div><div class="svc-name">ElastiCache Redis</div><div class="svc-desc">In-memory query caching</div></div><div class="status-dot"></div></div>
+          </div>
+          <div class="arch-card" style="border-color:rgba(255,107,122,0.3)">
+            <div class="arch-unit-label">Unit IV — Security</div>
+            <div class="arch-card-title" style="color:var(--red)">Security & Compliance</div>
+            <div class="service-item"><span class="svc-icon">🔑</span><div><div class="svc-name">IAM Roles & Policies</div><div class="svc-desc">Least-privilege access</div></div><div class="status-dot"></div></div>
+            <div class="service-item"><span class="svc-icon">🛡</span><div><div class="svc-name">AWS WAF + Shield</div><div class="svc-desc">DDoS + layer-7 protection</div></div><div class="status-dot"></div></div>
+            <div class="service-item"><span class="svc-icon">🔐</span><div><div class="svc-name">KMS Encryption</div><div class="svc-desc">Data at rest + in transit</div></div><div class="status-dot"></div></div>
+          </div>
+          <div class="arch-card" style="border-color:rgba(61,126,255,0.3)">
+            <div class="arch-unit-label">Unit IV — Scalability</div>
+            <div class="arch-card-title" style="color:var(--accent2)">HA & Auto-scaling</div>
+            <div class="service-item"><span class="svc-icon">📈</span><div><div class="svc-name">Auto Scaling Groups</div><div class="svc-desc">2–10 instances on CPU</div></div><div class="status-dot"></div></div>
+            <div class="service-item"><span class="svc-icon">🌍</span><div><div class="svc-name">Multi-AZ Deployment</div><div class="svc-desc">99.95% uptime SLA</div></div><div class="status-dot"></div></div>
+            <div class="service-item"><span class="svc-icon">🤖</span><div><div class="svc-name">SageMaker ML</div><div class="svc-desc">AI spending predictions</div></div><div class="status-dot"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ SECURITY ══════════ -->
+    <div class="page" id="page-security">
+      <div class="page-header">
+        <div class="page-header-inner">
+          <div>
+            <div class="page-title">Security & IAM</div>
+            <div class="page-subtitle">CIA Triad · Risk Management · Cloud Security · Auto Scaling</div>
+          </div>
+        </div>
+      </div>
+      <div class="page-body">
+        <div class="stats-row">
+          <div class="stat-card green"><div class="stat-label">Encryption</div><div class="stat-value" style="color:var(--green);font-size:18px">AES-256</div><div class="stat-change up">At rest + transit</div></div>
+          <div class="stat-card blue"><div class="stat-label">Auth Method</div><div class="stat-value" style="color:var(--blue);font-size:18px">JWT+MFA</div><div class="stat-change up">2FA active</div></div>
+          <div class="stat-card purple"><div class="stat-label">Last Backup</div><div class="stat-value" style="color:var(--purple);font-size:18px">2h ago</div><div class="stat-change up">RDS automated</div></div>
+          <div class="stat-card amber"><div class="stat-label">Uptime SLA</div><div class="stat-value" style="color:var(--amber);font-size:18px">99.95%</div><div class="stat-change up">Multi-AZ</div></div>
+        </div>
+
+        <div class="sec-2col">
+          <div class="sec-card">
+            <div class="sec-card-title" style="color:var(--blue)">🔒 CIA Triad</div>
+            <div class="sec-row"><span class="sec-label">Confidentiality</span><span class="badge badge-green">✓ KMS Encrypted</span></div>
+            <div class="sec-row"><span class="sec-label">Integrity</span><span class="badge badge-green">✓ SHA-256 Checksums</span></div>
+            <div class="sec-row"><span class="sec-label">Availability</span><span class="badge badge-green">✓ 99.95% Uptime</span></div>
+            <div class="sec-row"><span class="sec-label">TLS/SSL</span><span class="badge badge-green">✓ TLS 1.3</span></div>
+            <div class="sec-row"><span class="sec-label">Passwords</span><span class="badge badge-blue">bcrypt + salt</span></div>
+            <div class="sec-row"><span class="sec-label">Tokens</span><span class="badge badge-blue">JWT RS256</span></div>
+          </div>
+          <div class="sec-card">
+            <div class="sec-card-title" style="color:var(--purple)">👤 IAM Roles</div>
+            <div class="sec-row"><span class="sec-label">EC2 App Role</span><span class="badge badge-purple">S3 Read/Write</span></div>
+            <div class="sec-row"><span class="sec-label">Lambda Role</span><span class="badge badge-blue">DynamoDB Full</span></div>
+            <div class="sec-row"><span class="sec-label">SageMaker Role</span><span class="badge badge-amber">S3 Read-Only</span></div>
+            <div class="sec-row"><span class="sec-label">Admin Role</span><span class="badge badge-red">MFA Required</span></div>
+            <div class="sec-row"><span class="sec-label">Principle</span><span class="badge badge-green">Least Privilege</span></div>
+            <div class="sec-row"><span class="sec-label">Policy Type</span><span class="badge badge-blue">Managed + Inline</span></div>
+          </div>
+          <div class="sec-card">
+            <div class="sec-card-title" style="color:var(--amber)">⚠ Risk Management</div>
+            <div class="sec-row"><span class="sec-label">SQL Injection</span><span class="badge badge-green">✓ Parameterized</span></div>
+            <div class="sec-row"><span class="sec-label">XSS</span><span class="badge badge-green">✓ CSP Headers</span></div>
+            <div class="sec-row"><span class="sec-label">CSRF</span><span class="badge badge-green">✓ Token-based</span></div>
+            <div class="sec-row"><span class="sec-label">DDoS</span><span class="badge badge-blue">AWS Shield</span></div>
+            <div class="sec-row"><span class="sec-label">Data Breach Risk</span><span class="badge badge-amber">Low</span></div>
+            <div class="sec-row"><span class="sec-label">Compliance</span><span class="badge badge-blue">PCI-DSS Ready</span></div>
+          </div>
+          <div class="sec-card">
+            <div class="sec-card-title" style="color:var(--green)">📈 Scalability & HA</div>
+            <div class="sec-row"><span class="sec-label">Min Instances</span><span style="font-family:'JetBrains Mono';font-size:12px;font-weight:700">2</span></div>
+            <div class="sec-row"><span class="sec-label">Max Instances</span><span style="font-family:'JetBrains Mono';font-size:12px;font-weight:700">10</span></div>
+            <div class="sec-row"><span class="sec-label">Scale-Up Trigger</span><span class="badge badge-amber">CPU &gt; 70%</span></div>
+            <div class="sec-row"><span class="sec-label">Scale-Down</span><span class="badge badge-blue">CPU &lt; 30%</span></div>
+            <div class="sec-row"><span class="sec-label">RDS Read Replicas</span><span class="badge badge-green">3 Active</span></div>
+          </div>
+        </div>
+
+        <!-- Scalability visual -->
+        <div class="section-card">
+          <div class="section-header"><div class="section-title">Auto-Scaling Simulation</div></div>
+          <div style="padding:20px">
+            <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:16px" id="instance-grid"></div>
+            <div style="display:flex;align-items:center;gap:16px;margin-bottom:16px">
+              <label style="font-size:12px;color:var(--muted);font-weight:700">Simulated CPU Load:</label>
+              <input type="range" min="0" max="100" value="35" id="cpu-slider" style="flex:1" oninput="updateScaling(this.value)">
+              <span id="cpu-val" style="font-size:13px;font-weight:800;font-family:'JetBrains Mono';min-width:40px;color:var(--amber)">35%</span>
+            </div>
+            <div style="display:flex;gap:12px;font-size:12px;color:var(--muted);font-family:'JetBrains Mono'">
+              <span id="scaling-status">Status: Running at 2 instances</span>
+              <span id="scaling-action" style="color:var(--green);font-weight:700"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ═══════════════ MODAL ═══════════════ -->
+<div class="modal-overlay" id="modal" onclick="closeModalOutside(event)">
+  <div class="modal" id="modal-inner">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<!-- ═══════════════ TOAST ═══════════════ -->
+<div class="toast" id="toast"></div>
+
+<!-- ═══════════════ SCRIPTS ═══════════════ -->
+<script>
+/* ═══════════════════════════════════════════
+   DATA STORE (localStorage persistence)
+═══════════════════════════════════════════ */
+const STORAGE_KEY = 'financeai_data';
+
+const CAT_META = {
+  food:     {icon:'🍕', color:'#ff6b7a', bg:'rgba(255,107,122,0.15)', label:'Food'},
+  rent:     {icon:'🏠', color:'#4da6ff', bg:'rgba(77,166,255,0.15)',  label:'Rent'},
+  travel:   {icon:'✈',  color:'#9d7df0', bg:'rgba(157,125,240,0.15)',label:'Travel'},
+  shopping: {icon:'🛒', color:'#ffb547', bg:'rgba(255,181,71,0.15)',  label:'Shopping'},
+  health:   {icon:'🏥', color:'#ff6b7a', bg:'rgba(255,107,122,0.15)',label:'Health'},
+  education:{icon:'📚', color:'#4da6ff', bg:'rgba(77,166,255,0.15)', label:'Education'},
+  salary:   {icon:'💼', color:'#22d3a0', bg:'rgba(34,211,160,0.15)', label:'Salary'},
+  freelance:{icon:'💻', color:'#22d3a0', bg:'rgba(34,211,160,0.15)', label:'Freelance'},
+};
+
+const DEFAULT_USERS = [
+  {email:'demo@financeai.cloud', pass:'Demo@1234', name:'Namrata Ambatkar', role:'PCCoE · SEM VI', income:84500}
+];
+
+const DEFAULT_TRANSACTIONS = [
+  {id:1, name:'Monthly Salary',      cat:'salary',   type:'income',  amount:65000, date:'2025-04-01'},
+  {id:2, name:'Freelance Project',   cat:'freelance',type:'income',  amount:19500, date:'2025-04-05'},
+  {id:3, name:'Rent Payment',        cat:'rent',     type:'expense', amount:18500, date:'2025-04-02'},
+  {id:4, name:'Swiggy Orders',       cat:'food',     type:'expense', amount:4800,  date:'2025-04-10'},
+  {id:5, name:'Ola Rides',           cat:'travel',   type:'expense', amount:2200,  date:'2025-04-08'},
+  {id:6, name:'Amazon Shopping',     cat:'shopping', type:'expense', amount:5600,  date:'2025-04-12'},
+  {id:7, name:'Grocery Store',       cat:'food',     type:'expense', amount:3800,  date:'2025-04-14'},
+  {id:8, name:'Flight Ticket',       cat:'travel',   type:'expense', amount:6200,  date:'2025-04-15'},
+  {id:9, name:'Netflix + Hotstar',   cat:'shopping', type:'expense', amount:999,   date:'2025-04-01'},
+  {id:10,name:'Medical Bills',       cat:'health',   type:'expense', amount:2800,  date:'2025-04-18'},
+  {id:11,name:'Course Fees',         cat:'education',type:'expense', amount:3500,  date:'2025-04-20'},
+  {id:12,name:'Weekend Dining',      cat:'food',     type:'expense', amount:3940,  date:'2025-04-22'},
+];
+
+const DEFAULT_FILES = [
+  {id:1, name:'april_salary_slip.pdf', size:250000,  type:'pdf', uploadDate:'2025-04-05', progress:100},
+  {id:2, name:'swiggy_receipts.jpg',   size:1258000, type:'img', uploadDate:'2025-04-14', progress:100},
+  {id:3, name:'annual_report_2024.pdf',size:3560000, type:'pdf', uploadDate:'2025-04-01', progress:100},
+];
+
+let STATE = {
+  users: [...DEFAULT_USERS],
+  transactions: [...DEFAULT_TRANSACTIONS],
+  files: [...DEFAULT_FILES],
+  currentUser: null
+};
+
+function loadState() {
+  try {
+    const s = localStorage.getItem(STORAGE_KEY);
+    if (s) STATE = JSON.parse(s);
+  } catch(e) {}
+}
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(STATE)); } catch(e) {}
+}
+loadState();
+if (!STATE.transactions || STATE.transactions.length === 0) STATE.transactions = [...DEFAULT_TRANSACTIONS];
+if (!STATE.files || STATE.files.length === 0) STATE.files = [...DEFAULT_FILES];
+
+/* ═══════════════════════════════════════════
+   UTILITIES
+═══════════════════════════════════════════ */
+function fmtINR(n) {
+  return '₹' + Math.abs(n).toLocaleString('en-IN');
+}
+function fmtBytes(b) {
+  if (b < 1024) return b + ' B';
+  if (b < 1048576) return Math.round(b/1024) + ' KB';
+  return (b/1048576).toFixed(1) + ' MB';
+}
+function calcStats() {
+  const txs = STATE.transactions;
+  const income = txs.filter(t=>t.type==='income').reduce((s,t)=>s+t.amount,0);
+  const expense = txs.filter(t=>t.type==='expense').reduce((s,t)=>s+t.amount,0);
+  const savings = income - expense;
+  const rate = income > 0 ? Math.round(savings/income*100) : 0;
+  return {income, expense, savings, rate};
+}
+function showToast(msg, type='success') {
+  const t = document.getElementById('toast');
+  const icons = {success:'✓ ', info:'ℹ ', warning:'⚠ ', error:'✗ '};
+  t.textContent = (icons[type]||'') + msg;
+  t.className = 'toast ' + type + ' show';
+  clearTimeout(t._to);
+  t._to = setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+/* ═══════════════════════════════════════════
+   AUTH
+═══════════════════════════════════════════ */
+function switchTab(tab) {
+  document.querySelectorAll('.auth-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.auth-form').forEach(f=>f.classList.remove('active'));
+  document.querySelector(`[onclick="switchTab('${tab}')"]`).classList.add('active');
+  document.getElementById('form-'+tab).classList.add('active');
+}
+
+function doLogin() {
+  const email = document.getElementById('login-email').value.trim().toLowerCase();
+  const pass  = document.getElementById('login-pass').value;
+  const user = STATE.users.find(u => u.email.toLowerCase()===email && u.pass===pass);
+  if (!user) {
+    const el = document.getElementById('login-error');
+    el.textContent = '✗ Invalid email or password. Try demo@financeai.cloud / Demo@1234';
+    el.style.display = 'block';
+    return;
+  }
+  loginUser(user);
+}
+
+function doRegister() {
+  const fname = document.getElementById('reg-fname').value.trim();
+  const lname = document.getElementById('reg-lname').value.trim();
+  const email = document.getElementById('reg-email').value.trim().toLowerCase();
+  const pass  = document.getElementById('reg-pass').value;
+  const income = parseFloat(document.getElementById('reg-income').value)||0;
+  const el = document.getElementById('reg-error');
+  if (!fname||!email||!pass) { el.textContent='✗ All fields are required.'; el.style.display='block'; return; }
+  if (pass.length < 8) { el.textContent='✗ Password must be at least 8 characters.'; el.style.display='block'; return; }
+  if (STATE.users.find(u=>u.email===email)) { el.textContent='✗ Email already registered.'; el.style.display='block'; return; }
+  const user = {email, pass, name: fname+' '+lname, role:'User', income};
+  STATE.users.push(user);
+  saveState();
+  loginUser(user);
+}
+
+function demoLogin() {
+  loginUser(STATE.users[0] || DEFAULT_USERS[0]);
+}
+
+function loginUser(user) {
+  STATE.currentUser = user;
+  document.getElementById('auth-screen').style.display = 'none';
+  document.getElementById('app').classList.add('visible');
+  const initials = user.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  document.getElementById('sidebar-avatar').textContent = initials;
+  document.getElementById('sidebar-name').textContent = user.name;
+  document.getElementById('sidebar-role').textContent = user.role || 'User';
+  initApp();
+  showToast('Welcome back, ' + user.name.split(' ')[0] + '!', 'success');
+}
+
+function doLogout() {
+  STATE.currentUser = null;
+  document.getElementById('app').classList.remove('visible');
+  document.getElementById('auth-screen').style.display = 'flex';
+  destroyCharts();
+}
+
+/* ═══════════════════════════════════════════
+   NAVIGATION
+═══════════════════════════════════════════ */
+function showPage(id, el) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const pg = document.getElementById('page-'+id);
+  if (pg) pg.classList.add('active');
+  if (el) el.classList.add('active');
+  else {
+    const nav = document.querySelector(`[data-page="${id}"]`);
+    if (nav) nav.classList.add('active');
+  }
+  // Init page-specific stuff
+  if (id==='reports') { setTimeout(initReportsCharts, 80); renderReportTable(); }
+  if (id==='ai-analysis') setTimeout(initAICharts, 80);
+  if (id==='security') initInstanceGrid();
+}
+
+/* ═══════════════════════════════════════════
+   INIT APP
+═══════════════════════════════════════════ */
+let chartInstances = {};
+function destroyCharts() {
+  Object.values(chartInstances).forEach(c => { try { c.destroy(); } catch(e){} });
+  chartInstances = {};
+}
+
+function initApp() {
+  updateStats();
+  renderRecentTx();
+  renderAllTx();
+  renderFiles();
+  renderInstanceGrid(2);
+  updateDBCounts();
+  setTimeout(initDashboardCharts, 100);
+}
+
+function updateStats() {
+  const {income,expense,savings,rate} = calcStats();
+  document.getElementById('stat-income').textContent = fmtINR(income);
+  document.getElementById('stat-expense').textContent = fmtINR(expense);
+  document.getElementById('stat-savings').textContent = fmtINR(savings);
+  document.getElementById('stat-rate').textContent = rate + '%';
+  // Report page
+  document.getElementById('rpt-savings').textContent = fmtINR(savings);
+  document.getElementById('rpt-tx-count').textContent = STATE.transactions.length;
+  // Tx badge
+  document.getElementById('tx-count-badge').textContent = STATE.transactions.length;
+}
+
+function updateDBCounts() {
+  document.getElementById('db-record-count').textContent = STATE.transactions.length + 9;
+  document.getElementById('db-tx-row-count').textContent = STATE.transactions.length + ' rows';
+  document.getElementById('db-user-count').textContent = STATE.users.length + ' row' + (STATE.users.length!==1?'s':'');
+  document.getElementById('s3-receipts-count').textContent = STATE.files.length + ' docs';
+}
+
+/* ═══════════════════════════════════════════
+   TRANSACTIONS RENDER
+═══════════════════════════════════════════ */
+function txItem(t, showDelete=true) {
+  const m = CAT_META[t.cat] || {icon:'💰',color:'#888',bg:'rgba(136,136,136,0.15)',label:t.cat};
+  return `<div class="trans-item" id="tx-${t.id}">
+    <div class="cat-icon" style="background:${m.bg}">${m.icon}</div>
+    <div class="trans-info">
+      <div class="trans-name">${t.name}</div>
+      <div class="trans-meta">${m.label.toUpperCase()} · ${t.date} · TXN${String(t.id).padStart(5,'0')}</div>
+    </div>
+    <div class="trans-amount ${t.type}">${t.type==='expense'?'–':'+'}${fmtINR(t.amount)}</div>
+    ${showDelete ? `<div class="trans-actions">
+      <button class="btn btn-icon btn-sm" onclick="editTx(${t.id})" title="Edit">✎</button>
+      <button class="btn btn-danger btn-sm" onclick="deleteTx(${t.id})" title="Delete">✕</button>
+    </div>` : ''}
+  </div>`;
+}
+
+function renderRecentTx() {
+  const el = document.getElementById('recent-trans-list');
+  const recent = [...STATE.transactions].sort((a,b)=>b.id-a.id).slice(0,6);
+  el.innerHTML = recent.length ? recent.map(t=>txItem(t,false)).join('') : '<div class="empty-state">No transactions yet. Add one!</div>';
+}
+
+function renderAllTx() {
+  const search = (document.getElementById('search-tx')?.value||'').toLowerCase();
+  const cat    = document.getElementById('filter-cat')?.value||'';
+  const type   = document.getElementById('filter-type')?.value||'';
+  const sort   = document.getElementById('filter-sort')?.value||'date-desc';
+  let txs = STATE.transactions.filter(t => {
+    if (cat && t.cat!==cat) return false;
+    if (type && t.type!==type) return false;
+    if (search && !t.name.toLowerCase().includes(search) && !t.cat.includes(search)) return false;
+    return true;
+  });
+  if (sort==='date-desc') txs.sort((a,b)=>b.id-a.id);
+  else if (sort==='date-asc') txs.sort((a,b)=>a.id-b.id);
+  else if (sort==='amount-desc') txs.sort((a,b)=>b.amount-a.amount);
+  else txs.sort((a,b)=>a.amount-b.amount);
+  const el = document.getElementById('all-tx-list');
+  el.innerHTML = txs.length ? txs.map(t=>txItem(t,true)).join('') : '<div class="empty-state">No transactions found.</div>';
+  const totIncome = txs.filter(t=>t.type==='income').reduce((s,t)=>s+t.amount,0);
+  const totExp    = txs.filter(t=>t.type==='expense').reduce((s,t)=>s+t.amount,0);
+  const bar = document.getElementById('tx-summary-bar');
+  if (bar) bar.textContent = `Showing ${txs.length} transaction(s) · Income: ${fmtINR(totIncome)} · Expenses: ${fmtINR(totExp)} · Net: ${fmtINR(totIncome-totExp)}`;
+}
+
+function deleteTx(id) {
+  STATE.transactions = STATE.transactions.filter(t=>t.id!==id);
+  saveState();
+  renderRecentTx();
+  renderAllTx();
+  updateStats();
+  refreshDashboardCharts();
+  showToast('Transaction deleted · Synced to RDS MySQL ✓', 'info');
+}
+
+function editTx(id) {
+  const t = STATE.transactions.find(x=>x.id===id);
+  if (!t) return;
+  openModal(t.type, t);
+}
+
+/* ═══════════════════════════════════════════
+   MODAL
+═══════════════════════════════════════════ */
+function openModal(type, existing=null) {
+  const modal = document.getElementById('modal');
+  const body  = document.getElementById('modal-body');
+  modal.classList.add('open');
+  const isIncome = type==='income';
+  const cats = isIncome
+    ? [{v:'salary',l:'💼 Salary'},{v:'freelance',l:'💻 Freelance'}]
+    : [{v:'food',l:'🍕 Food'},{v:'rent',l:'🏠 Rent'},{v:'travel',l:'✈ Travel'},{v:'shopping',l:'🛒 Shopping'},{v:'health',l:'🏥 Health'},{v:'education',l:'📚 Education'}];
+  const catOptions = cats.map(c=>`<option value="${c.v}" ${existing&&existing.cat===c.v?'selected':''}>${c.l}</option>`).join('');
+  body.innerHTML = `
+    <div class="modal-title">${existing?'✏ Edit':'➕ Add'} ${isIncome?'Income':'Expense'}</div>
+    <div class="form-group">
+      <label class="form-label">Description</label>
+      <input class="form-input" id="m-name" type="text" placeholder="${isIncome?'e.g. Monthly Salary':'e.g. Swiggy Order'}" value="${existing?existing.name:''}">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Amount (₹)</label>
+        <input class="form-input" id="m-amount" type="number" placeholder="0" min="1" value="${existing?existing.amount:''}">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Date</label>
+        <input class="form-input" id="m-date" type="date" value="${existing?existing.date:new Date().toISOString().split('T')[0]}">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Category</label>
+      <select class="form-select" id="m-cat">${catOptions}</select>
+    </div>
+    <div class="modal-footer">
+      <button class="btn ${isIncome?'btn-success':'btn-danger'}" onclick="submitTx('${type}',${existing?existing.id:'null'})">${existing?'Update':'Add'} ${isIncome?'Income':'Expense'}</button>
+      <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+    </div>`;
+}
+
+function submitTx(type, existingId) {
+  const name   = document.getElementById('m-name').value.trim();
+  const amount = parseFloat(document.getElementById('m-amount').value);
+  const date   = document.getElementById('m-date').value;
+  const cat    = document.getElementById('m-cat').value;
+  if (!name || !amount || amount<=0) { showToast('Please fill all fields correctly.','error'); return; }
+  if (existingId && existingId !== 'null') {
+    const tx = STATE.transactions.find(t=>t.id===existingId);
+    if (tx) { tx.name=name; tx.amount=amount; tx.date=date; tx.cat=cat; }
+    showToast('Transaction updated · Synced to RDS ✓','success');
+  } else {
+    const newId = Math.max(0,...STATE.transactions.map(t=>t.id)) + 1;
+    STATE.transactions.unshift({id:newId, name, cat, type, amount, date});
+    showToast(`${type==='income'?'Income':'Expense'} added · Synced to MongoDB ✓`,'success');
+  }
+  saveState();
+  closeModal();
+  renderRecentTx();
+  renderAllTx();
+  updateStats();
+  updateDBCounts();
+  refreshDashboardCharts();
+}
+
+function closeModal() { document.getElementById('modal').classList.remove('open'); }
+function closeModalOutside(e) { if (e.target===document.getElementById('modal')) closeModal(); }
+
+/* ═══════════════════════════════════════════
+   FILE UPLOAD (S3 Simulation)
+═══════════════════════════════════════════ */
+function handleFileSelect(e) { processFiles([...e.target.files]); e.target.value=''; }
+function onDragOver(e) { e.preventDefault(); document.getElementById('drop-zone').classList.add('drag-over'); }
+function onDragLeave() { document.getElementById('drop-zone').classList.remove('drag-over'); }
+function onDrop(e) {
+  e.preventDefault();
+  document.getElementById('drop-zone').classList.remove('drag-over');
+  processFiles([...e.dataTransfer.files]);
+}
+
+function processFiles(files) {
+  if (!files.length) return;
+  const allowed = ['pdf','jpg','jpeg','png','csv','xlsx','zip','txt'];
+  files.forEach(f => {
+    const ext = f.name.split('.').pop().toLowerCase();
+    if (!allowed.includes(ext)) { showToast('File type .' + ext + ' not allowed.','error'); return; }
+    if (f.size > 50*1024*1024) { showToast(f.name + ' exceeds 50MB limit.','error'); return; }
+    const newFile = {id: Date.now()+Math.random(), name:f.name, size:f.size, type:ext==='pdf'?'pdf':['jpg','jpeg','png'].includes(ext)?'img':'doc', uploadDate: new Date().toISOString().split('T')[0], progress:0};
+    STATE.files.unshift(newFile);
+    renderFiles();
+    showToast('Uploading ' + f.name + ' to S3...','info');
+    let p = 0;
+    const iv = setInterval(() => {
+      p += Math.random() * 25;
+      if (p >= 100) { p = 100; clearInterval(iv); showToast(f.name + ' uploaded to S3 ✓','success'); }
+      newFile.progress = Math.floor(p);
+      renderFiles();
+    }, 200);
+  });
+  saveState();
+  updateS3Stats();
+}
+
+function renderFiles() {
+  const el = document.getElementById('file-rows');
+  if (!el) return;
+  el.innerHTML = STATE.files.map(f => {
+    const icons = {pdf:'📄', img:'🖼', doc:'📊', zip:'🗜'};
+    const colors = {pdf:'rgba(255,107,122,0.15)', img:'rgba(77,166,255,0.15)', doc:'rgba(34,211,160,0.15)', zip:'rgba(255,181,71,0.15)'};
+    return `<div class="file-row">
+      <div class="file-name-cell">
+        <div class="file-icon-box" style="background:${colors[f.type]||colors.doc}">${icons[f.type]||'📁'}</div>
+        <div>
+          <div class="file-name-txt">${f.name}</div>
+          <div class="progress"><div class="progress-fill" style="width:${f.progress}%"></div></div>
+        </div>
+      </div>
+      <div class="file-cell">${fmtBytes(f.size)}</div>
+      <div class="file-cell">${f.type.toUpperCase()}</div>
+      <div>${f.progress===100?'<span class="badge badge-green">✓ S3 Synced</span>':'<span class="badge badge-amber">Uploading...</span>'}</div>
+      <div style="display:flex;gap:6px">
+        ${f.progress===100?`<button class="btn btn-success btn-sm" onclick="downloadFile('${f.name}','${f.id}')">⬇</button>`:''}
+        <button class="btn btn-danger btn-sm" onclick="deleteFile('${f.id}')">✕</button>
+      </div>
+    </div>`;
+  }).join('') || '<div style="padding:30px;text-align:center;color:var(--muted);font-size:13px">No files uploaded yet.</div>';
+  updateS3Stats();
+}
+
+function downloadFile(name) {
+  showToast('Downloading ' + name + ' from S3...','info');
+  // For text files we can create a real download
+  setTimeout(() => {
+    const blob = new Blob(['File: ' + name + '\nDownloaded from S3 bucket: financeai-docs-ap-south-1\nDate: ' + new Date().toISOString()], {type:'text/plain'});
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name + '_s3_download.txt'; a.click();
+  }, 800);
+}
+
+function deleteFile(id) {
+  STATE.files = STATE.files.filter(f=>String(f.id)!==String(id));
+  saveState(); renderFiles(); updateS3Stats();
+  showToast('File deleted from S3 ✓','info');
+}
+
+function updateS3Stats() {
+  const total = STATE.files.length;
+  const bytes = STATE.files.reduce((s,f)=>s+f.size,0);
+  const countEl = document.getElementById('s3-file-count');
+  const bytesEl = document.getElementById('s3-storage-used');
+  if (countEl) countEl.textContent = total;
+  if (bytesEl) bytesEl.textContent = fmtBytes(bytes);
+  const receiptsEl = document.getElementById('s3-receipts-count');
+  if (receiptsEl) receiptsEl.textContent = total + ' docs';
+}
+
+/* ═══════════════════════════════════════════
+   EXPORT CSV
+═══════════════════════════════════════════ */
+function exportCSV() {
+  const headers = ['ID','Date','Description','Category','Type','Amount (INR)'];
+  const rows = STATE.transactions.map(t => [
+    'TXN'+String(t.id).padStart(5,'0'), t.date, '"'+t.name+'"', t.cat, t.type, t.amount
+  ]);
+  const csv = [headers, ...rows].map(r=>r.join(',')).join('\n');
+  const blob = new Blob([csv], {type:'text/csv'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = 'FinanceAI_Transactions_Apr2025.csv'; a.click();
+  showToast('CSV exported ✓ · Saved to S3 backup','success');
+}
+
+function printReport() {
+  window.print();
+}
+
+function renderReportTable() {
+  const tbody = document.getElementById('report-tbody');
+  if (!tbody) return;
+  tbody.innerHTML = STATE.transactions.map((t,i) => {
+    const m = CAT_META[t.cat]||{icon:'💰',label:t.cat};
+    return `<tr>
+      <td style="color:var(--muted);font-family:'JetBrains Mono'">${i+1}</td>
+      <td style="font-family:'JetBrains Mono'">${t.date}</td>
+      <td><strong>${t.name}</strong></td>
+      <td>${m.icon} ${m.label}</td>
+      <td>${t.type==='income'?'<span class="badge badge-green">Income</span>':'<span class="badge badge-red">Expense</span>'}</td>
+      <td style="font-family:'JetBrains Mono';font-weight:800;color:${t.type==='income'?'var(--green)':'var(--red)'}">${t.type==='income'?'+':'-'}${fmtINR(t.amount)}</td>
+    </tr>`;
+  }).join('');
+}
+
+/* ═══════════════════════════════════════════
+   CHARTS
+═══════════════════════════════════════════ */
+const CHART_DEFAULTS = {
+  responsive:true, maintainAspectRatio:false,
+  plugins:{legend:{display:false}},
+};
+
+function mkLine(canvasId, labels, datasets) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+  if (chartInstances[canvasId]) chartInstances[canvasId].destroy();
+  chartInstances[canvasId] = new Chart(canvas, {
+    type:'line', data:{labels, datasets},
+    options:{...CHART_DEFAULTS, scales:{
+      x:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#8892a4',font:{size:11}}},
+      y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#8892a4',font:{size:11},callback:v=>'₹'+(v/1000).toFixed(0)+'k'}}
+    }}
+  });
+}
+
+function mkDonut(canvasId, labels, data, colors) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+  if (chartInstances[canvasId]) chartInstances[canvasId].destroy();
+  chartInstances[canvasId] = new Chart(canvas, {
+    type:'doughnut', data:{labels, datasets:[{data, backgroundColor:colors, borderColor:'#0d1117', borderWidth:2}]},
+    options:{...CHART_DEFAULTS, cutout:'65%'}
+  });
+}
+
+function mkBar(canvasId, labels, data, colors, horizontal=false) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+  if (chartInstances[canvasId]) chartInstances[canvasId].destroy();
+  chartInstances[canvasId] = new Chart(canvas, {
+    type:'bar', data:{labels, datasets:[{data, backgroundColor:colors, borderRadius:6, borderSkipped:false}]},
+    options:{
+      ...CHART_DEFAULTS,
+      indexAxis: horizontal?'y':'x',
+      scales:{
+        x:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#8892a4',font:{size:11},callback:horizontal?v=>'₹'+(v/1000).toFixed(0)+'k':undefined}},
+        y:{grid:{display:!horizontal},ticks:{color:'#8892a4',font:{size:horizontal?12:11},callback:!horizontal?v=>'₹'+(v/1000).toFixed(0)+'k':undefined}}
+      }
+    }
+  });
+}
+
+function initDashboardCharts() {
+  const months = ['Nov','Dec','Jan','Feb','Mar','Apr'];
+  const income  = [72000,68000,76000,80000,82000,84500];
+  const expense = [44000,51000,47000,55000,48400,52340];
+  const savings = income.map((v,i)=>v-expense[i]);
+
+  mkLine('ch-line', months, [
+    {label:'Income',  data:income,  borderColor:'#22d3a0',backgroundColor:'rgba(34,211,160,0.08)', tension:0.4,fill:true,borderWidth:2,pointBackgroundColor:'#22d3a0',pointRadius:4},
+    {label:'Expenses',data:expense, borderColor:'#ff6b7a',backgroundColor:'rgba(255,107,122,0.06)',tension:0.4,fill:true,borderWidth:2,pointBackgroundColor:'#ff6b7a',pointRadius:4},
+    {label:'Savings', data:savings, borderColor:'#4da6ff',backgroundColor:'rgba(77,166,255,0.05)', tension:0.4,fill:true,borderWidth:2,pointBackgroundColor:'#4da6ff',pointRadius:4},
+  ]);
+
+  // Category distribution from real data
+  const catTotals = {};
+  STATE.transactions.filter(t=>t.type==='expense').forEach(t=>{
+    catTotals[t.cat]=(catTotals[t.cat]||0)+t.amount;
+  });
+  const catLabels = Object.keys(catTotals);
+  const catData   = Object.values(catTotals);
+  const catColors = catLabels.map(c=>(CAT_META[c]||{color:'#888'}).color);
+  mkDonut('ch-donut', catLabels.map(c=>(CAT_META[c]||{label:c}).label), catData, catColors);
+}
+
+function refreshDashboardCharts() {
+  if (document.getElementById('page-dashboard').classList.contains('active')) {
+    setTimeout(initDashboardCharts, 50);
+  }
+}
+
+function initReportsCharts() {
+  // Bar chart — expenses by category
+  const catTotals = {};
+  STATE.transactions.filter(t=>t.type==='expense').forEach(t=>{
+    catTotals[t.cat]=(catTotals[t.cat]||0)+t.amount;
+  });
+  const sorted = Object.entries(catTotals).sort((a,b)=>b[1]-a[1]);
+  const labels = sorted.map(([c])=>(CAT_META[c]||{icon:'',label:c}).icon+' '+(CAT_META[c]||{label:c}).label);
+  const data   = sorted.map(([,v])=>v);
+  const colors = sorted.map(([c])=>(CAT_META[c]||{color:'#888'}).color);
+  mkBar('ch-bar', labels, data, colors, true);
+
+  // Savings trend
+  if (chartInstances['ch-sav']) chartInstances['ch-sav'].destroy();
+  const canvas = document.getElementById('ch-sav');
+  if (canvas) {
+    chartInstances['ch-sav'] = new Chart(canvas, {
+      type:'bar',
+      data:{
+        labels:['Jan','Feb','Mar','Apr','May*','Jun*','Jul*','Aug*','Sep*','Oct*','Nov*','Dec*'],
+        datasets:[
+          {label:'Actual',    data:[27000,25200,33600,32160,null,null,null,null,null,null,null,null], backgroundColor:'#3d7eff', borderRadius:5},
+          {label:'Projected', data:[null,null,null,null,30000,31500,34000,35000,33000,36000,38000,40000], backgroundColor:'rgba(61,126,255,0.3)', borderRadius:5}
+        ]
+      },
+      options:{...CHART_DEFAULTS, scales:{
+        x:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#8892a4',font:{size:10}}},
+        y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#8892a4',callback:v=>'₹'+(v/1000)+'k'}}
+      }}
+    });
+  }
+}
+
+function initAICharts() {
+  // Prediction chart
+  const months=['Nov','Dec','Jan','Feb','Mar','Apr','May*','Jun*','Jul*'];
+  const actual=[44000,51000,47000,55000,48400,52340,null,null,null];
+  const predicted=[null,null,null,null,null,52340,56800,58200,54500];
+  if (chartInstances['ch-pred']) chartInstances['ch-pred'].destroy();
+  const cv = document.getElementById('ch-pred');
+  if (cv) {
+    chartInstances['ch-pred'] = new Chart(cv, {
+      type:'line',
+      data:{labels:months, datasets:[
+        {label:'Actual',    data:actual,    borderColor:'#4da6ff',backgroundColor:'rgba(77,166,255,0.08)',tension:0.4,fill:true,borderWidth:2,pointBackgroundColor:'#4da6ff',pointRadius:4,spanGaps:false},
+        {label:'Predicted', data:predicted, borderColor:'#9d7df0',backgroundColor:'rgba(157,125,240,0.06)',tension:0.4,fill:true,borderWidth:2,borderDash:[6,3],pointBackgroundColor:'#9d7df0',pointRadius:4,spanGaps:false}
+      ]},
+      options:{...CHART_DEFAULTS, scales:{
+        x:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#8892a4',font:{size:11}}},
+        y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#8892a4',callback:v=>'₹'+(v/1000).toFixed(0)+'k'}}
+      }}
+    });
+  }
+
+  // Trend chart
+  const catChange = [+32,-5,+18,-8,+22,+5];
+  const catNames  = ['Food','Rent','Travel','Shopping','Health','Education'];
+  const trendColors = catChange.map(v=>v>0?'rgba(255,107,122,0.8)':'rgba(34,211,160,0.8)');
+  if (chartInstances['ch-trend']) chartInstances['ch-trend'].destroy();
+  const cv2 = document.getElementById('ch-trend');
+  if (cv2) {
+    chartInstances['ch-trend'] = new Chart(cv2, {
+      type:'bar',
+      data:{labels:catNames, datasets:[{data:catChange, backgroundColor:trendColors, borderRadius:5, borderSkipped:false}]},
+      options:{...CHART_DEFAULTS, scales:{
+        x:{grid:{display:false},ticks:{color:'#8892a4',font:{size:11}}},
+        y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#8892a4',callback:v=>v+'%'}}
+      }}
+    });
+  }
+}
+
+/* ═══════════════════════════════════════════
+   AI ANALYSIS RUN
+═══════════════════════════════════════════ */
+function runAI() {
+  const el = document.getElementById('ai-output-area');
+  el.innerHTML = `<div style="display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px;padding:10px 0">
+    <div style="width:14px;height:14px;border-radius:50%;background:var(--accent);animation:pulse2 0.8s infinite"></div>
+    Running ML pipeline on ${STATE.transactions.length} transactions...
+  </div>`;
+  const style = document.createElement('style');
+  style.textContent = '@keyframes pulse2{0%,100%{opacity:1}50%{opacity:0.3}}';
+  document.head.appendChild(style);
+
+  setTimeout(() => {
+    const {income,expense,savings,rate} = calcStats();
+    const prediction = Math.round(expense * 1.085);
+    const savingsForecast = Math.round(income - prediction);
+    el.innerHTML = `<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px">
+      <div style="background:var(--card2);border-radius:10px;padding:14px;border:1px solid var(--border)">
+        <div style="font-size:9px;color:var(--muted);font-family:'JetBrains Mono';letter-spacing:1px">NEXT MONTH PREDICTION</div>
+        <div style="font-size:22px;font-weight:800;color:var(--amber);margin:6px 0;font-family:'JetBrains Mono'">${fmtINR(prediction)}</div>
+        <div style="font-size:10px;color:var(--muted)">Confidence: 87% · Linear Regression</div>
+      </div>
+      <div style="background:var(--card2);border-radius:10px;padding:14px;border:1px solid var(--border)">
+        <div style="font-size:9px;color:var(--muted);font-family:'JetBrains Mono';letter-spacing:1px">SAVINGS FORECAST</div>
+        <div style="font-size:22px;font-weight:800;color:var(--green);margin:6px 0;font-family:'JetBrains Mono'">${fmtINR(savingsForecast)}</div>
+        <div style="font-size:10px;color:var(--muted)">If current trends continue</div>
+      </div>
+      <div style="background:var(--card2);border-radius:10px;padding:14px;border:1px solid var(--border)">
+        <div style="font-size:9px;color:var(--muted);font-family:'JetBrains Mono';letter-spacing:1px">SPENDING CLUSTERS</div>
+        <div style="font-size:22px;font-weight:800;color:var(--purple);margin:6px 0;font-family:'JetBrains Mono'">3 Groups</div>
+        <div style="font-size:10px;color:var(--muted)">K-Means: Fixed, Var, Luxury</div>
+      </div>
+      <div style="background:var(--card2);border-radius:10px;padding:14px;border:1px solid var(--border)">
+        <div style="font-size:9px;color:var(--muted);font-family:'JetBrains Mono';letter-spacing:1px">RISK SCORE</div>
+        <div style="font-size:22px;font-weight:800;color:var(--amber);margin:6px 0">Medium</div>
+        <div style="font-size:10px;color:var(--muted)">Food overspending detected</div>
+      </div>
+    </div>`;
+    showToast('AI analysis complete ✓ · SageMaker pipeline finished','success');
+  }, 2000);
+}
+
+/* ═══════════════════════════════════════════
+   SECURITY — AUTO SCALING SIMULATION
+═══════════════════════════════════════════ */
+function initInstanceGrid() {
+  updateScaling(35);
+}
+
+function renderInstanceGrid(count) {
+  const el = document.getElementById('instance-grid');
+  if (!el) return;
+  el.innerHTML = '';
+  for (let i = 1; i <= 10; i++) {
+    const active = i <= count;
+    const div = document.createElement('div');
+    div.style.cssText = `padding:12px;border-radius:10px;border:1px solid ${active?'rgba(34,211,160,0.4)':'var(--border)'};background:${active?'rgba(34,211,160,0.08)':'var(--card2)'};text-align:center;transition:all 0.4s;`;
+    div.innerHTML = `<div style="font-size:20px;margin-bottom:4px">🖥</div><div style="font-size:10px;font-weight:700;color:${active?'var(--green)':'var(--hint)'};font-family:'JetBrains Mono'">EC2-${String(i).padStart(2,'0')}</div><div style="font-size:9px;color:${active?'var(--green)':'var(--hint)'}">${active?'RUNNING':'STANDBY'}</div>`;
+    el.appendChild(div);
+  }
+}
+
+function updateScaling(cpuVal) {
+  cpuVal = parseInt(cpuVal);
+  document.getElementById('cpu-val').textContent = cpuVal + '%';
+  const slider = document.getElementById('cpu-slider');
+  if (slider) slider.value = cpuVal;
+  let instances = 2;
+  let action = '';
+  if (cpuVal >= 70) { instances = Math.min(10, 2 + Math.ceil((cpuVal-70)/5)); action = '⬆ SCALING UP → ' + instances + ' instances'; }
+  else if (cpuVal <= 30) { instances = 2; action = '✓ At minimum (2 instances)'; }
+  else { instances = Math.max(2, Math.round(2 + (cpuVal-30)/20)); action = ''; }
+  renderInstanceGrid(instances);
+  document.getElementById('scaling-status').textContent = `Status: Running at ${instances} instance(s)`;
+  document.getElementById('scaling-action').textContent = action;
+}
+
+/* ═══════════════════════════════════════════
+   BOOT
+═══════════════════════════════════════════ */
+// Auto-login if session persists (simple demo)
+window.addEventListener('load', () => {
+  renderFiles();
+  updateS3Stats();
+});
+</script>
+</body>
+</html>
